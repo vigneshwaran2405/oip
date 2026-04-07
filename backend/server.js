@@ -12,10 +12,28 @@ const server = http.createServer(app);
 
 connectDB();
 
-const io = new Server(server, { cors: { origin: "*" } });
+const allowedOrigins = (
+  process.env.CLIENT_URLS ||
+  "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+  },
+};
+
+const io = new Server(server, { cors: corsOptions });
 
 app.use(express.json());
-app.use(cors());
+app.use(cors(corsOptions));
 
 // ── AUTH ROUTES ──
 app.use("/api/auth", authRoutes);
@@ -115,5 +133,5 @@ app.delete("/api/errors", (req, res) => {
 // ── ACTIVE USERS ──
 app.get("/api/insights/users", (req, res) => res.json({ activeUsers: userSockets.size }));
 
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 server.listen(PORT, () => console.log(`OIP Server running on port ${PORT}`));

@@ -1,6 +1,10 @@
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5001",{
-    autoConnect: true
+const SOCKET_URL =
+  process.env.REACT_APP_SOCKET_URL || "http://localhost:5001";
+
+const socket = io(SOCKET_URL, {
+  autoConnect: true,
 });
+
 export default socket;

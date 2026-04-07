@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const API = axios.create({ baseURL: "http://localhost:5001/api" });
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || "http://localhost:5001/api";
+
+const API = axios.create({ baseURL: API_BASE_URL });
 
 // Attach JWT to every request if present
 API.interceptors.request.use(config => {
@@ -16,7 +19,7 @@ export const getDashboard = () => API.get("/insights/dashboard");
 export const loginUser  = (email, password)       => API.post("/auth/login",  { email, password });
 export const signupUser = (name, email, password)  => API.post("/auth/signup", { name, email, password });
 export const getProfile = (token) =>
-  axios.get("http://localhost:5001/api/auth/profile", {
+  API.get("/auth/profile", {
     headers: { Authorization: `Bearer ${token}` }
   });
 
